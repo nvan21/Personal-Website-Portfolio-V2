@@ -1,17 +1,19 @@
 ---
 import Navbar from "../components/Navbar.astro";
-import { links } from "../data/portfolio";
+import { links, site } from "../data/portfolio";
 import "../styles/global.css";
 
-interface Props {
-  title?: string;
-  description?: string;
-}
-
-const {
-  title = "Nathan Van Utrecht | Robotics Engineer & Researcher",
-  description = "Nathan Van Utrecht is a robotics MS student working on dexterous manipulation, perception, and robot learning.",
-} = Astro.props;
+const { title, description } = site;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: site.name,
+  url: Astro.site,
+  alumniOf: { "@type": "CollegeOrUniversity", name: site.alumniOf },
+  affiliation: { "@type": "CollegeOrUniversity", name: site.affiliation },
+  sameAs: [links.github, links.linkedin],
+};
 ---
 
 <!doctype html>
@@ -34,9 +36,16 @@ const {
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content="/headshot.png" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL("/headshot.png", Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" />
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={JSON.stringify(person)}
+    />
     <script is:inline>
       try {
         const theme = localStorage.getItem("portfolio-theme");
