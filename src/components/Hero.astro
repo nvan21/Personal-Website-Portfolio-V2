@@ -1,6 +1,13 @@
 ---
 import { Icon } from "astro-icon/components";
-import { links } from "../data/portfolio";
+import Value from "./Value.astro";
+import { hero, links, results, site } from "../data/portfolio";
+
+const profiles = [
+  { label: "CV", href: links.cv },
+  { label: "GitHub", href: links.github },
+  { label: "LinkedIn", href: links.linkedin },
+];
 ---
 
 <section id="top" class="hero" aria-labelledby="hero-title">
@@ -9,57 +16,65 @@ import { links } from "../data/portfolio";
       <canvas class="sim-canvas" aria-hidden="true"></canvas>
 
       <div class="hero-content">
-        <p class="hero-label" data-obstacle>Robotics MS · UC San Diego</p>
-        <h1 id="hero-title">
-          <span data-obstacle>Nathan</span>
-          <span data-obstacle>Van</span>
-          <span data-obstacle>Utrecht</span>
-        </h1>
-        <div class="hero-body">
-          <div class="hero-intro">
-            <p data-obstacle>
-              I work on perception and robot learning. Right now I'm in Xiaolong
-              Wang's lab, co-designing dexterous hands and the policies that
-              drive them, from simulation to a real Rubik's Cube solve.
-            </p>
-            <p class="hero-prev" data-obstacle>
-              Before this: internships at Brain Corp, John Deere, and Grace
-              Technologies, and two research positions at Iowa State.
-            </p>
-            <nav class="hero-links" aria-label="Profiles" data-obstacle>
-              <a href={links.cv} target="_blank" rel="noreferrer"
-                >CV <Icon name="tabler:arrow-up-right" aria-hidden="true" /></a
-              >
-              <a href={links.github} target="_blank" rel="noreferrer"
-                >GitHub <Icon
-                  name="tabler:arrow-up-right"
-                  aria-hidden="true"
-                /></a
-              >
-              <a href={links.linkedin} target="_blank" rel="noreferrer"
-                >LinkedIn <Icon
-                  name="tabler:arrow-up-right"
-                  aria-hidden="true"
-                /></a
-              >
-              <a href={`mailto:${links.email}`}
-                >Email <Icon
-                  name="tabler:arrow-up-right"
-                  aria-hidden="true"
-                /></a
-              >
-            </nav>
-          </div>
-          <figure class="hero-portrait" data-obstacle>
+        <p class="hero-label" data-obstacle>{hero.label}</p>
+        <div class="hero-id">
+          <div class="hero-id-row">
             <img
+              class="hero-portrait"
+              data-obstacle
               src="/images/headshot.webp"
               width="640"
               height="640"
-              alt="Nathan Van Utrecht"
+              alt={site.name}
               fetchpriority="high"
             />
-          </figure>
+            <h1 id="hero-title">
+              {
+                hero.nameLines.map((line) => (
+                  <>
+                    <span data-obstacle>{line}</span>{" "}
+                  </>
+                ))
+              }
+            </h1>
+          </div>
         </div>
+        <p class="hero-thesis" data-obstacle>{hero.thesis}</p>
+        <ol class="ledger" data-obstacle>
+          {
+            results.map((r) => (
+              <li>
+                <a class="ledger-row" href={r.href}>
+                  <span class="ledger-value">
+                    <Value text={r.value} />
+                  </span>
+                  <span class="ledger-label">{r.label}</span>
+                  <span class="ledger-detail">{r.detail}</span>
+                  <span class="ledger-source">{r.source}</span>
+                  <Icon
+                    class="ledger-arrow"
+                    name="tabler:arrow-down-right"
+                    aria-hidden="true"
+                  />
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="hero-sub" data-obstacle>{hero.sub}</p>
+        <nav class="hero-links" aria-label="Profiles" data-obstacle>
+          {
+            profiles.map((p) => (
+              <a href={p.href} target="_blank" rel="noreferrer">
+                {p.label}
+                <Icon name="tabler:arrow-up-right" aria-hidden="true" />
+              </a>
+            ))
+          }
+          <a href={`mailto:${links.email}`}
+            >Email <Icon name="tabler:arrow-up-right" aria-hidden="true" /></a
+          >
+        </nav>
       </div>
 
       <p class="sim-readout" data-obstacle>
@@ -205,10 +220,13 @@ import { links } from "../data/portfolio";
       open = truth.reduce((n, v) => n + (v ? 0 : 1), 0);
       known = 0;
       skip = new Set();
-      // Start in the open space above the name.
+      // Each breakpoint's CSS names the open spot its layout leaves.
+      const style = getComputedStyle(frame);
+      const spawn = (axis: string) =>
+        parseFloat(style.getPropertyValue(`--spawn-${axis}`)) || 0.5;
       const start = nearestFree(
-        Math.floor(cols * 0.72),
-        Math.floor(rows * 0.12),
+        Math.floor(cols * spawn("x")),
+        Math.floor(rows * spawn("y")),
       );
       [robot.x, robot.y] = center(start);
       robot.th = -Math.PI * 0.75;
@@ -422,6 +440,9 @@ import { links } from "../data/portfolio";
         trail = [];
         doneFor = 0;
         repaintMap();
+        // Without a fresh scan there is no free cell to pick a goal from, and
+        // the robot would sit at 0% for good.
+        scan();
         return;
       }
       for (let tries = 0; tries < 20; tries++) {
@@ -608,8 +629,12 @@ import { links } from "../data/portfolio";
       resizeTimer = window.setTimeout(start, 200);
     });
     // Text reflow (e.g. a late web font) moves the walls without resizing
-    // the frame, so watch the content too.
-    for (const el of [frame, ...frame.querySelectorAll(".hero-content > *")])
+    // the frame, so watch the content too. The readout stays out because the
+    // sim rewrites its text, and a rewrap there would rebuild the map.
+    for (const el of [
+      frame,
+      ...frame.querySelectorAll(".hero-content [data-obstacle]"),
+    ])
       resizer.observe(el);
 
     const retheme = () => {
