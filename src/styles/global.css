@@ -1037,46 +1037,60 @@ a.work-row:hover .work-arrow {
   border-top: 1px solid var(--line);
 }
 .footer-note {
-  max-width: 24em;
+  max-width: 28em;
   margin: 0 0 40px;
-  font-size: clamp(22px, 2.6vw, 32px);
-  font-stretch: 108%;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
+  font-size: clamp(18px, 1.7vw, 22px);
+  font-stretch: 104%;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
 }
 .contact-block {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1px;
   margin: 0;
-  border: 1px solid var(--line-strong);
-  background: var(--line-strong);
 }
-.contact-block div {
-  padding: 10px 14px 12px;
-  background: var(--page);
+.contact-block div + div {
+  margin-top: 36px;
 }
 .contact-block dt {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-soft);
 }
 .contact-block dd {
-  margin: 4px 0 0;
-  font-size: 15px;
+  margin: 8px 0 0;
 }
-.contact-block a {
-  color: var(--accent);
-}
-.contact-block a:hover {
+.contact-email {
+  font-size: clamp(1.5rem, 6.3vw, 4.5rem);
+  font-stretch: 112%;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
   text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.16em;
+}
+.contact-email:hover {
+  color: var(--accent);
 }
 .contact-links {
   display: flex;
-  gap: 16px;
+  gap: 22px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.contact-links a {
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--line-strong);
+}
+.contact-links a:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 /* Responsive */
@@ -1151,6 +1165,13 @@ a.work-row:hover .work-arrow {
     grid-template-columns: 170px minmax(0, 1fr);
   }
 }
+/* Four nav links and the profile icons do not fit beside the brand here. The
+   same profiles are in the hero and the footer. */
+@media (max-width: 899px) {
+  .desktop-action {
+    display: none;
+  }
+}
 @media (max-width: 767px) {
   :root {
     --shell: calc(100% - 32px);
@@ -1161,8 +1182,7 @@ a.work-row:hover .work-arrow {
   .nav-row {
     gap: 12px;
   }
-  .desktop-nav,
-  .desktop-action {
+  .desktop-nav {
     display: none;
   }
   .menu-button {
@@ -1359,9 +1379,6 @@ a.work-row:hover .work-arrow {
   }
   .exp-notes {
     margin-top: 8px;
-  }
-  .contact-block {
-    grid-template-columns: 1fr;
   }
 }
 @media (prefers-reduced-motion: reduce) {

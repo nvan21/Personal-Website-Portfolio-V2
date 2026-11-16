@@ -299,20 +299,6 @@ export interface ProjectDetail {
 
 // Key order is display order.
 export const projectDetails: Record<string, ProjectDetail> = {
-  global_association: {
-    title: "Pixels to meters: pallet mapping",
-    pitch:
-      "Projects each barcode read from a 4-camera tower onto the rack face in world coordinates, replacing pixel heuristics. Precision rose 0.33 → 0.93 at 100% recall, and it is now live at 10+ customer sites.",
-    area: "Perception",
-    methods: "Multi-camera geometry, calibration, pose graphs",
-  },
-  ai_hill_climbing: {
-    title: "AI hill-climbing on a robot perception pipeline",
-    pitch:
-      "Coding agents propose a change, run the real pipeline pinned to that commit, and score it against a 25k-label golden set. The loop found the association change that shipped to production.",
-    area: "Learning",
-    methods: "LLM agents, golden datasets, regression diffs",
-  },
   ekf_vi_slam: {
     title: "Visual-inertial SLAM",
     pitch:
