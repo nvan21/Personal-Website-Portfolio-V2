@@ -1,0 +1,108 @@
+---
+import type { AstroComponentFactory } from "astro/runtime/server/index.js";
+import { Icon } from "astro-icon/components";
+import Value from "./Value.astro";
+import Hands from "./figures/Hands.astro";
+import Loop from "./figures/Loop.astro";
+import Rays from "./figures/Rays.astro";
+import Transfer from "./figures/Transfer.astro";
+import {
+  caseParts,
+  cases,
+  selectedWork,
+  type FigureId,
+} from "../data/portfolio";
+
+const figures: Record<FigureId, AstroComponentFactory> = {
+  hands: Hands,
+  rays: Rays,
+  loop: Loop,
+  transfer: Transfer,
+};
+---
+
+<section id="work" class="sheet-section" aria-labelledby="work-title">
+  <div class="site-shell">
+    <header class="section-grid">
+      <div class="section-label">
+        <h2 id="work-title">{selectedWork.heading}</h2>
+      </div>
+      <p class="work-intro">{selectedWork.intro}</p>
+    </header>
+
+    {
+      cases.map((c, i) => {
+        const Figure = figures[c.figure];
+        return (
+          <article
+            class="case"
+            id={`case-${c.id}`}
+            aria-labelledby={`case-${c.id}-title`}
+          >
+            <p class="case-meta">
+              <span class="case-no">{String(i + 1).padStart(2, "0")}</span>
+              <span class="case-kind">{c.kind}</span>
+              <span class="case-org">{c.org}</span>
+              <span class="case-when">
+                <span>{c.period}</span>
+                {c.note && <span>{c.note}</span>}
+              </span>
+            </p>
+            <h3 class="case-title" id={`case-${c.id}-title`}>
+              {c.title}
+            </h3>
+
+            <figure class="fig">
+              <div class="fig-plate">
+                <Figure />
+              </div>
+              <figcaption>
+                <span class="fig-no">Fig. {i + 1}</span>
+                {c.caption}
+              </figcaption>
+            </figure>
+
+            <div class="case-text">
+              <dl class="case-parts">
+                {caseParts.map((part) => (
+                  <div class={`case-part case-${part.key}`}>
+                    <dt>{part.label}</dt>
+                    <dd>{c[part.key]}</dd>
+                  </div>
+                ))}
+              </dl>
+              <ul class="case-stats">
+                {c.stats.map((s) => (
+                  <li>
+                    <Value text={s.value} />
+                    <span>{s.label}</span>
+                  </li>
+                ))}
+              </ul>
+              {c.links && (
+                <p class="case-links">
+                  {c.links.map((l) => (
+                    <a href={l.href} target="_blank" rel="noreferrer">
+                      {l.label}
+                      <Icon name="tabler:arrow-up-right" aria-hidden="true" />
+                    </a>
+                  ))}
+                </p>
+              )}
+            </div>
+          </article>
+        );
+      })
+    }
+  </div>
+</section>
+
+<script>
+  // Figure animations only run while their figure is on screen.
+  const figures = document.querySelectorAll(".fig");
+  const watcher = new IntersectionObserver((entries) => {
+    for (const entry of entries)
+      entry.target.toggleAttribute("data-paused", !entry.isIntersecting);
+  });
+  figures.forEach((figure) => watcher.observe(figure));
+</script>

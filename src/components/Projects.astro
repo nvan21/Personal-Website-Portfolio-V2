@@ -31,10 +31,10 @@ const projects = (await getCollection("projects"))
 const years = projects.map((p) => p.year);
 ---
 
-<section id="work" class="sheet-section" aria-labelledby="work-title">
+<section id="projects" class="sheet-section" aria-labelledby="projects-title">
   <div class="site-shell section-grid">
     <header class="section-label">
-      <h2 id="work-title">Work</h2>
+      <h2 id="projects-title">Projects</h2>
       <p>
         {projects.length} projects, {Math.min(...years)} to {Math.max(...years)}
       </p>

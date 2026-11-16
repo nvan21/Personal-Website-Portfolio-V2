@@ -1,0 +1,87 @@
+---
+import { figureCopy } from "../../data/portfolio";
+import { bar, formatNumber } from "./draw";
+
+const f = figureCopy.transfer;
+
+const ROW = 36;
+const TOP = 34;
+const BAR_H = 12;
+const PLOT_BOTTOM = TOP + f.rows.length * ROW - 6;
+// Bars span 0.5 to MAX_X, which leaves room on the right for a value label.
+const MIN_X = 0.5;
+const MAX_X = 232;
+
+const alt = [
+  f.alt,
+  ...f.panels.map(
+    (p) =>
+      `${p.title}: ${f.rows.map((r, i) => `${r.label} ${formatNumber(p.values[i])}`).join(", ")}.`,
+  ),
+].join(" ");
+
+const panels = f.panels.map((p) => {
+  const lowest = Math.min(0, ...p.values);
+  const scale = (MAX_X - MIN_X) / (Math.max(...p.values) - lowest);
+  const x = (v: number) => MIN_X + (v - lowest) * scale;
+  const [verdict, setting] = p.title.split(": ");
+  return {
+    ...p,
+    verdict,
+    setting,
+    x,
+    rows: f.rows.map((row, i) => ({
+      ...row,
+      value: p.values[i],
+      y: TOP + i * ROW,
+    })),
+  };
+});
+---
+
+<div class="fig-art transfer" role="img" aria-label={alt}>
+  {
+    panels.map((p) => (
+      <svg viewBox={`0 0 280 ${PLOT_BOTTOM + 22}`}>
+        <text class="t-ink" x="0" y="11">
+          <tspan class="t-strong">{p.verdict}:</tspan>
+          {` ${p.setting}`}
+        </text>
+        {p.ticks.map((t) => (
+          <text
+            class="t-tick"
+            x={p.x(t)}
+            y={PLOT_BOTTOM + 15}
+            text-anchor={p.x(t) < 1 ? "start" : "middle"}
+          >
+            {formatNumber(t)}
+          </text>
+        ))}
+        {p.rows.map((r) => (
+          <>
+            <text x="0" y={r.y + 8}>
+              {r.label}
+            </text>
+            {p.ticks.map((t) => (
+              <path
+                class={t === 0 ? "axis" : "grid"}
+                d={`M${p.x(t)} ${r.y + 11}v${BAR_H + 6}`}
+              />
+            ))}
+            <path
+              class={`bar-${r.role}`}
+              d={bar(p.x(0), p.x(r.value), r.y + 14, BAR_H)}
+            />
+            <text
+              class="t-value"
+              x={p.x(Math.max(0, r.value)) + 6}
+              y={r.y + 24.5}
+            >
+              {formatNumber(r.value)}
+            </text>
+          </>
+        ))}
+      </svg>
+    ))
+  }
+</div>

@@ -206,6 +206,7 @@ export const cases: CaseStudy[] = [
 // Labels and data drawn inside the figures.
 export const figureCopy = {
   hands: {
+    alt: "Diagram: a 64 by 32 grid of 2,048 dots, one per generated hand design, feeds one policy trained with JAX PPO. The policy runs on the physical hand through domain randomization, AprilTag cube pose, and an async policy server.",
     count: "2,048 hand designs",
     policy: "one policy · JAX PPO",
     hand: "physical hand",
@@ -216,6 +217,7 @@ export const figureCopy = {
     ],
   },
   rays: {
+    alt: "Schematic: a 4-camera tower casts a ray from each camera to a barcode on the rack face. One read is highlighted landing in its slot, located in meters. Bars compare precision at 100% recall: 0.33 with pixel heuristics, 0.93 with world coordinates.",
     tower: "4-camera tower",
     rack: "rack face",
     unit: "m",
@@ -226,6 +228,7 @@ export const figureCopy = {
     ],
   },
   loop: {
+    alt: "Cycle diagram: agent proposes a change, pipeline runs at that commit, score vs 25k-label golden set, per-key regression diff, then a keep or revert decision back to the agent. A held-out split branches off the score.",
     steps: [
       "agent proposes a change",
       "pipeline runs at that commit",
@@ -236,6 +239,8 @@ export const figureCopy = {
     branch: "held-out split",
   },
   transfer: {
+    // The figure appends each panel's values to this.
+    alt: "Bar charts of mean return.",
     rows: [
       { label: "BC (zero-shot)", role: "zero-shot" },
       { label: "GAIL (zero-shot)", role: "zero-shot" },

@@ -1,0 +1,110 @@
+---
+import { figureCopy } from "../../data/portfolio";
+import { bar } from "./draw";
+
+const f = figureCopy.rays;
+
+const FLOOR = 226;
+const LENS_X = 54;
+const cameras = [58, 98, 138, 178];
+const uprights = [150, 206, 262, 318];
+const beams = [79, 128, 177];
+const reads = [
+  { cam: 0, x: 176, y: 66 },
+  { cam: 0, x: 292, y: 67 },
+  { cam: 1, x: 180, y: 116 },
+  { cam: 2, x: 232, y: 165 },
+  { cam: 2, x: 292, y: 164 },
+  { cam: 3, x: 178, y: 212 },
+];
+const hit = { cam: 1, x: 240, y: 112 };
+const slot = { x: uprights[1], y: beams[0], w: 56, h: 49 };
+
+// Precision bars share one 0 to 1 scale.
+const SCALE = 200;
+const rows = f.bars.map((b, i) => ({ ...b, y: 28 + i * 46 }));
+---
+
+<div class="fig-art rays" role="img" aria-label={f.alt}>
+  <svg class="rays-scene" viewBox="0 0 352 256">
+    <path class="ln" d={`M8 ${FLOOR}H338`}></path>
+
+    {
+      reads.map((r) => (
+        <path class="ln" d={`M${LENS_X} ${cameras[r.cam]}L${r.x} ${r.y}`} />
+      ))
+    }
+
+    <rect class="slot-hit" x={slot.x} y={slot.y} width={slot.w} height={slot.h}
+    ></rect>
+    <path
+      class="ln-ink rack"
+      d={[
+        ...uprights.map((x) => `M${x} 30V${FLOOR}`),
+        ...beams.map((y) => `M${uprights[0]} ${y}H${uprights[3]}`),
+      ].join("")}></path>
+    <text x={uprights[0]} y="21">{f.rack}</text>
+
+    <path class="ln-ink mast" d="M39 40V208"></path>
+    {
+      cameras.map((y) => (
+        <path
+          class="fill-ink"
+          d={`M40.5 ${y - 6}h9v3h${LENS_X - 49.5}v6h${49.5 - LENS_X}v3h-9z`}
+        />
+      ))
+    }
+    <rect class="box" x="14" y="208" width="52" height="12"></rect>
+    <circle class="box" cx="26" cy="221" r="5"></circle>
+    <circle class="box" cx="54" cy="221" r="5"></circle>
+    <text x="14" y="246">{f.tower}</text>
+
+    {reads.map((r) => <circle class="fill-ink" cx={r.x} cy={r.y} r="3" />)}
+
+    <path
+      class="ln-accent dim"
+      d={`M${uprights[0]} ${FLOOR}v20M${hit.x} ${hit.y}V246M${hit.x} ${hit.y}H338`}
+    ></path>
+    <path
+      class="ln-accent"
+      d={`M${uprights[0]} 241H${hit.x}M332 ${hit.y}V${FLOOR}M327 ${hit.y}h10M327 ${FLOOR}h10`}
+    ></path>
+    <text class="t-ink" x={hit.x + 8} y="245">x ({f.unit})</text>
+    <text
+      class="t-ink"
+      text-anchor="middle"
+      transform={`rotate(-90 346 ${(hit.y + FLOOR) / 2})`}
+      x="346"
+      y={(hit.y + FLOOR) / 2 + 4}>z ({f.unit})</text
+    >
+
+    <path
+      class="ln-accent ray-hit"
+      d={`M${LENS_X} ${cameras[hit.cam]}L${hit.x} ${hit.y}`}></path>
+    <circle class="fill-accent" cx={hit.x} cy={hit.y} r="4"></circle>
+  </svg>
+
+  <svg class="rays-bars" viewBox="0 0 240 128">
+    <text x="0" y="11">{f.metric}</text>
+    {
+      rows.map((r, i) => (
+        <>
+          <text x="0" y={r.y + 8}>
+            {r.label}
+          </text>
+          <path class="grid" d={`M${SCALE} ${r.y + 12}v20`} />
+          <path class="axis" d={`M0.5 ${r.y + 12}v20`} />
+          <path
+            class={i === rows.length - 1 ? "fill-accent" : "fill-soft"}
+            d={bar(0, r.value * SCALE, r.y + 15, 14)}
+          />
+          <text class="t-value" x={r.value * SCALE + 8} y={r.y + 27}>
+            {r.value.toFixed(2)}
+          </text>
+        </>
+      ))
+    }
+    <text class="t-tick" x="0" y="121">0</text>
+    <text class="t-tick" x={SCALE} y="121" text-anchor="middle">1</text>
+  </svg>
+</div>

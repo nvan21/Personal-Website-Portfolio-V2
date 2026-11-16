@@ -1,0 +1,131 @@
+---
+import { figureCopy } from "../../data/portfolio";
+import { head, twoLines } from "./draw";
+
+const f = figureCopy.loop;
+const no = (i: number) => String(i + 1).padStart(2, "0");
+
+// Wide: four nodes on the corners of a clockwise circuit.
+const W = { w: 216, h: 44 };
+const wide = [
+  { x: 12, y: 20 },
+  { x: 332, y: 20 },
+  { x: 332, y: 150 },
+  { x: 12, y: 150 },
+].map((p, i) => ({ ...p, label: f.steps[i] }));
+
+// Narrow: the same four nodes in a column, with the return on a left rail.
+const N = { x: 48, w: 170, h: 46, cx: 133, rail: 20 };
+const tall = f.steps.map((label, i) => ({
+  y: 18 + i * 74,
+  lines: twoLines(label),
+}));
+const decideY = 318;
+
+// The token follows the same path the circuit is drawn with.
+const wideTrack = "M120 42H440V172H120Z";
+const tallTrack = `M${N.cx} ${tall[0].y + N.h / 2}V${decideY}H${N.rail}V${tall[0].y + N.h / 2}Z`;
+---
+
+<div class="fig-art loop" role="img" aria-label={f.alt}>
+  <svg class="fig-wide" viewBox="0 0 560 276">
+    <path class="ln-ink" d={wideTrack}></path>
+    <circle
+      class="loop-token"
+      r="4.5"
+      style={`offset-path: path("${wideTrack}")`}></circle>
+    <polygon class="fill-ink" points={head(331, 42, "r")}></polygon>
+    <polygon class="fill-ink" points={head(440, 149, "d")}></polygon>
+    <polygon class="fill-ink" points={head(229, 172, "l")}></polygon>
+    <polygon class="fill-ink" points={head(120, 65, "u")}></polygon>
+
+    <path class="box box-accent" d="M120 97l10 10-10 10-10-10z"></path>
+    <text class="t-ink" x="140" y="111">{f.decision}</text>
+
+    <path class="ln-ink dashed" d="M440 194V232"></path>
+    <rect class="box dashed" x="332" y="232" width={W.w} height="36"></rect>
+    <text x="440" y="254" text-anchor="middle">{f.branch}</text>
+
+    {
+      wide.map((n, i) => (
+        <>
+          <rect class="box" x={n.x} y={n.y} width={W.w} height={W.h} />
+          <text class="t-no" x={n.x} y={n.y - 6}>
+            {no(i)}
+          </text>
+          <text
+            class="t-ink"
+            x={n.x + W.w / 2}
+            y={n.y + W.h / 2 + 4}
+            text-anchor="middle"
+          >
+            {n.label}
+          </text>
+        </>
+      ))
+    }
+  </svg>
+
+  <svg class="fig-narrow" viewBox="0 0 320 340">
+    <path class="ln-ink" d={tallTrack}></path>
+    <circle
+      class="loop-token"
+      r="4.5"
+      style={`offset-path: path("${tallTrack}")`}></circle>
+    {
+      tall
+        .slice(1)
+        .map((n) => (
+          <polygon class="fill-ink" points={head(N.cx, n.y - 1, "d")} />
+        ))
+    }
+    <polygon class="fill-ink" points={head(N.x - 1, tall[0].y + N.h / 2, "r")}
+    ></polygon>
+
+    <path
+      class="box box-accent"
+      d={`M${N.cx} ${decideY - 10}l10 10-10 10-10-10z`}></path>
+    <text class="t-ink" x={N.cx + 18} y={decideY + 4}>{f.decision}</text>
+
+    <path class="ln-ink dashed" d={`M${N.x + N.w} ${tall[2].y + N.h / 2}h18`}
+    ></path>
+    <rect
+      class="box dashed"
+      x={N.x + N.w + 18}
+      y={tall[2].y}
+      width="78"
+      height={N.h}></rect>
+    {
+      twoLines(f.branch).map((line, i) => (
+        <text
+          x={N.x + N.w + 57}
+          y={tall[2].y + 20 + i * 14}
+          text-anchor="middle"
+        >
+          {line}
+        </text>
+      ))
+    }
+
+    {
+      tall.map((n, i) => (
+        <>
+          <rect class="box" x={N.x} y={n.y} width={N.w} height={N.h} />
+          <text class="t-no" x={N.x} y={n.y - 6}>
+            {no(i)}
+          </text>
+          {n.lines.map((line, k) => (
+            <text
+              class="t-ink"
+              x={N.cx}
+              y={n.y + 20 + k * 14}
+              text-anchor="middle"
+            >
+              {line}
+            </text>
+          ))}
+        </>
+      ))
+    }
+  </svg>
+</div>

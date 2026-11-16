@@ -1,0 +1,88 @@
+---
+import { figureCopy } from "../../data/portfolio";
+import { cubeFace, head } from "./draw";
+
+const f = figureCopy.hands;
+
+// 64 x 32 = 2,048 dots. Each column is one path of zero-length round-capped
+// strokes, so the sweep animates 64 elements instead of 2,048.
+const COLS = 64;
+const ROWS = 32;
+const PITCH = 8.5;
+const LEFT = 12.25;
+const TOP = 8;
+const RIGHT = LEFT + (COLS - 1) * PITCH;
+const columns = Array.from({ length: COLS }, (_, c) =>
+  Array.from(
+    { length: ROWS },
+    (_, r) => `M${LEFT + c * PITCH} ${TOP + r * PITCH}h0`,
+  ).join(""),
+);
+
+// The narrow layout is drawn 320 units wide under the same dot matrix.
+const narrow = (x: number) => (x / 560) * 320;
+---
+
+<div class="fig-art hands" role="img" aria-label={f.alt}>
+  <svg class="hands-dots" viewBox="0 0 560 280">
+    {columns.map((d, i) => <path d={d} style={`--i:${i}`} />)}
+  </svg>
+
+  <svg class="fig-wide" viewBox="0 0 560 140">
+    <path class="ln-ink" d={`M${LEFT} 4v8H${RIGHT}v-8`}></path>
+    <text x={RIGHT} y="29" text-anchor="end">{f.count}</text>
+    <path class="ln-ink" d="M110 12v27"></path>
+    <polygon class="fill-ink" points={head(110, 45, "d")}></polygon>
+
+    <rect class="box box-accent" x={LEFT} y="46" width="196" height="40"></rect>
+    <text class="t-ink" x="110" y="70" text-anchor="middle">{f.policy}</text>
+
+    <path class="ln-ink" d="M209 66H399"></path>
+    <polygon class="fill-ink" points={head(405, 66, "r")}></polygon>
+    <path class="ln" d="M236 66V126"></path>
+    {
+      f.simToReal.map((label, i) => (
+        <>
+          <path class="ln" d={`M236 ${94 + i * 16}h9`} />
+          <text x="251" y={98 + i * 16}>
+            {label}
+          </text>
+        </>
+      ))
+    }
+
+    <rect class="box" x="406" y="46" width={RIGHT - 406} height="40"></rect>
+    <text class="t-ink" x="419" y="70">{f.hand}</text>
+    <path class="ln-ink" d={cubeFace(518, 57)}></path>
+  </svg>
+
+  <svg class="fig-narrow" viewBox="0 0 320 226">
+    <path class="ln-ink" d={`M${narrow(LEFT)} 4v8H${narrow(RIGHT)}v-8`}></path>
+    <text x={narrow(RIGHT)} y="29" text-anchor="end">{f.count}</text>
+    <path class="ln-ink" d="M80 12v27"></path>
+    <polygon class="fill-ink" points={head(80, 45, "d")}></polygon>
+
+    <rect class="box box-accent" x={narrow(LEFT)} y="46" width="190" height="40"
+    ></rect>
+    <text class="t-ink" x={narrow(LEFT) + 95} y="70" text-anchor="middle"
+      >{f.policy}</text
+    >
+
+    <path class="ln-ink" d="M80 87V169"></path>
+    <polygon class="fill-ink" points={head(80, 175, "d")}></polygon>
+    {
+      f.simToReal.map((label, i) => (
+        <>
+          <path class="ln" d={`M80 ${110 + i * 20}h10`} />
+          <text x="96" y={114 + i * 20}>
+            {label}
+          </text>
+        </>
+      ))
+    }
+
+    <rect class="box" x={narrow(LEFT)} y="176" width="150" height="40"></rect>
+    <text class="t-ink" x={narrow(LEFT) + 13} y="200">{f.hand}</text>
+    <path class="ln-ink" d={cubeFace(narrow(LEFT) + 120, 187)}></path>
+  </svg>
+</div>
