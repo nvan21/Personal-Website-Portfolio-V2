@@ -124,7 +124,7 @@ export const cases: CaseStudy[] = [
     stats: [{ value: "2,048", label: "hand designs under one policy" }],
     figure: "hands",
     caption:
-      "Each dot is one generated hand design. All 2,048 are driven by the same policy, which then runs on the physical hand.",
+      "Each dot is one generated hand design, and a single policy covers all 2,048. The sim-to-real stack deploys to a physical hand, which solved a scrambled cube.",
   },
   {
     id: "pallet-mapping",
@@ -179,7 +179,7 @@ export const cases: CaseStudy[] = [
       "I benchmarked behavioral cloning, GAIL, and AIRL on four MuJoCo tasks, then shifted mass, friction, actuation, morphology, and goals. I tested each policy zero-shot, and I also trained a new SAC agent from scratch on the reward AIRL had learned.",
     result:
       "On Hopper with a 50% heavier torso, AIRL's policy returned more than twice what behavioral cloning or GAIL did, and the agent trained on AIRL's reward matched an oracle trained on the true reward.",
-    why: "A learned reward can outlast the policy it came from, but only inside what the demonstrations covered. With one leg disabled on Ant, the same reward trained an agent that did worse than every zero-shot policy.",
+    why: "A learned reward can outlast the policy it came from, but only inside what the demonstrations covered. With one leg disabled on Ant, a reward learned the same way trained an agent that did worse than every zero-shot policy.",
     stats: [
       {
         value: "2×+",
@@ -206,9 +206,9 @@ export const cases: CaseStudy[] = [
 // Labels and data drawn inside the figures.
 export const figureCopy = {
   hands: {
-    alt: "Diagram: a 64 by 32 grid of 2,048 dots, one per generated hand design, feeds one policy trained with JAX PPO. The policy runs on the physical hand through domain randomization, AprilTag cube pose, and an async policy server.",
-    count: "2,048 hand designs",
-    policy: "one policy · JAX PPO",
+    alt: "Diagram: a 64 by 32 grid of 2,048 dots, one per generated hand design, all covered by one policy trained with JAX PPO. A sim-to-real stack of domain randomization, AprilTag cube pose, and an async policy server deploys to a physical hand.",
+    count: "2,048 hand designs · one policy",
+    policy: "policy training · JAX PPO",
     hand: "physical hand",
     simToReal: [
       "domain randomization",
