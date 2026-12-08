@@ -1,22 +1,26 @@
 ---
-import { toolkit } from "../data/portfolio";
+import { Icon } from "astro-icon/components";
+import Section from "./Section.astro";
+import { links, toolkit } from "../data/portfolio";
 ---
 
-<section id="toolkit" class="sheet-section" aria-labelledby="toolkit-title">
-  <div class="site-shell section-grid">
-    <header class="section-label">
-      <h2 id="toolkit-title">Toolkit</h2>
-      <p>What I reach for</p>
-    </header>
-    <dl class="spec-list">
+<Section id="toolkit" label="Toolkit">
+  <article class="toolkit-card">
+    <dl class="toolkit-list">
       {
-        toolkit.map((row) => (
+        toolkit.map((t) => (
           <div>
-            <dt>{row.area}</dt>
-            <dd>{row.items}</dd>
+            <dt>{t.area}</dt>
+            <dd>{t.items}</dd>
           </div>
         ))
       }
     </dl>
-  </div>
-</section>
+    <div class="toolkit-links">
+      <a href={links.cv} class="text-link">
+        <span class="text-link-label">Full CV (PDF)</span>
+        <Icon class="arrow-icon" name="tabler:arrow-up-right" aria-hidden="true" />
+      </a>
+    </div>
+  </article>
+</Section>

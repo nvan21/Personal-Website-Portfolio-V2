@@ -1,0 +1,24 @@
+---
+// Label column on the left, content on the right.
+interface Props {
+  id: string;
+  label: string;
+  note?: string;
+  first?: boolean;
+}
+const { id, label, note, first } = Astro.props;
+---
+
+<section
+  id={id}
+  class:list={["section", { "section-first": first }]}
+  aria-labelledby={`label-${id}`}
+>
+  <div class="section-head">
+    <h2 id={`label-${id}`} class="section-label">{label}</h2>
+    {note && <p class="section-note">{note}</p>}
+  </div>
+  <div class="section-content">
+    <slot />
+  </div>
+</section>

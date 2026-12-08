@@ -14,7 +14,6 @@ This project was built using **Astro**, a modern front-end framework for buildin
 
 * [Astro](https://astro.build/)
 * [TypeScript](https://www.typescriptlang.org/)
-* [Tailwind CSS](https://tailwindcss.com/)
 * [JavaScript](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 
 ---

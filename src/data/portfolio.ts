@@ -11,68 +11,59 @@ export const site = {
   name: "Nathan Van Utrecht",
   title: "Nathan Van Utrecht | Robot learning and perception",
   description:
-    "Nathan Van Utrecht is a robotics M.S. student at UC San Diego in Xiaolong Wang's lab. He co-designs dexterous hands and their policies, and at Brain Corp shipped pallet-to-location association for a warehouse robot, now live at 10+ customer sites.",
+    "Nathan Van Utrecht is a robotics M.S. student at UC San Diego. He works on the gap between where robots are built and where they have to work. He measured it in his honors thesis, shipped across it at Brain Corp, and now designs for it in Xiaolong Wang's lab.",
   alumniOf: "Iowa State University",
   affiliation: "UC San Diego",
 };
 
 export const hero = {
-  label: "Robotics M.S. · UC San Diego · Xiaolong Wang's Lab",
-  // One entry per rendered line of the h1.
-  nameLines: ["Nathan Van", "Utrecht"],
-  thesis:
-    "I build robot learning and perception systems and take them all the way to real hardware and production.",
-  sub: "I'm a graduate researcher in Xiaolong Wang's lab at UC San Diego, co-designing dexterous hands and the policies that drive them. Before this I interned at Brain Corp, John Deere, and Grace Technologies, and held two research positions at Iowa State.",
+  // Stacked lines beside the monogram.
+  roles: ["M.S. ’27", "Robotics", "UC San Diego"],
+  bio: "Mechanical engineer turned robotics researcher. I work where robot learning meets real hardware.",
+  now: "Graduate researcher, Xiaolong Wang's Lab",
+  before: "Brain Corp, John Deere, Grace Technologies",
+  portraitAlt:
+    "Nathan Van Utrecht, smiling, in a brown suede jacket against a city skyline at dusk",
+  thesis: "Robots are built in one place and have to work in another.",
+  sub: "A simulator becomes a lab bench, the lab bench becomes a customer's warehouse, and something breaks at every step. Since 2023, that gap has been my work.",
+  offer:
+    "I finish my M.S. in March 2027 and I'm open to robotics, perception, and robot learning roles. I trained as a mechanical engineer first, and I do my best work owning a problem from the simulator to the robot to the test that proves it works.",
 };
 
-export interface Result {
-  value: string;
-  label: string;
-  detail: string;
-  source: string;
-  href: string;
+export interface Chapter {
+  title: string;
+  where: string;
+  body: string;
+  /** Ids of the case studies that back this chapter, in display order. */
+  cases: string[];
 }
 
-// Hero ledger, display order.
-export const results: Result[] = [
+// The story the page opens with, in the order it happened. The case studies
+// follow the same order.
+export const chapters: Chapter[] = [
   {
-    value: "0.33 → 0.93",
-    label: "precision at 100% recall",
-    detail:
-      "Pallet-to-location mapping for a warehouse robot. Live at 10+ customer sites.",
-    source: "Brain Corp · 2026",
-    href: "#case-pallet-mapping",
+    title: "Measuring the gap",
+    where: "Iowa State · 2023–25",
+    body: "My honors thesis changed the world under imitation-learned robots (heavier bodies, different friction, a disabled leg) to see what survives. A learned reward can outlast the policy it came from, but only inside what the demonstrations covered.",
+    cases: ["imitation-transfer"],
   },
   {
-    value: "2,048",
-    label: "hand designs, one policy",
-    detail:
-      "And on hardware, the physical hand solved a scrambled Rubik's Cube.",
-    source: "Xiaolong Wang's Lab · 2026",
-    href: "#case-hand-codesign",
+    title: "Shipping across it",
+    where: "Brain Corp · 2026",
+    body: "A warehouse robot had to say which rack slot each scanned pallet sat in, and matching in pixels got most of them wrong. I rebuilt it in real-world coordinates. It now gets 93% right and runs at more than ten customer sites. I also built the evaluation harness that found the fix.",
+    cases: ["pallet-mapping", "eval-harness"],
   },
   {
-    value: "48×",
-    label: "faster stitching",
-    detail:
-      "Bundle adjustment with about 1 mm accuracy on the rack, against the existing SIFT stitcher.",
-    source: "Brain Corp · 2026",
-    href: "#case-pallet-mapping",
-  },
-  {
-    value: "3.98",
-    label: "GPA, summa cum laude",
-    detail:
-      "B.S. Mechanical Engineering, University Honors Program, Tau Beta Pi.",
-    source: "Iowa State · 2025",
-    href: "#education",
+    title: "Designing for it",
+    where: "UC San Diego · now",
+    body: "In Xiaolong Wang's lab I design robot hands and their control policy together, so the shape of the hand becomes something we can search over. One policy covers 2,048 simulated hands, and the real hand it drives has solved a scrambled Rubik's Cube.",
+    cases: ["hand-codesign"],
   },
 ];
 
 export const selectedWork = {
-  heading: "Selected work",
-  intro:
-    "Four pieces of work, each with the problem, what I built, and what it changed.",
+  heading: "Selected Work",
+  intro: "Four pieces of work behind the story, in the order it happened.",
 };
 
 export type FigureId = "hands" | "rays" | "loop" | "transfer";
@@ -80,7 +71,6 @@ export type FigureId = "hands" | "rays" | "loop" | "transfer";
 export interface CaseStudy {
   /** Anchor: #case-<id> */
   id: string;
-  kind: "Research" | "Shipped" | "Thesis";
   org: string;
   period: string;
   note?: string;
@@ -89,7 +79,6 @@ export interface CaseStudy {
   built: string;
   result: string;
   why: string;
-  stats: { value: string; label: string }[];
   links?: { label: string; href: string }[];
   figure: FigureId;
   caption: string;
@@ -109,7 +98,6 @@ export const caseParts: {
 export const cases: CaseStudy[] = [
   {
     id: "hand-codesign",
-    kind: "Research",
     org: "Xiaolong Wang's Lab, UC San Diego",
     period: "2026 to now",
     note: "Amazon-sponsored · in progress",
@@ -121,14 +109,12 @@ export const cases: CaseStudy[] = [
     result:
       "A single cross-embodiment policy covers 2,048 generated hand designs. On hardware, a physical Dynamixel hand solved a scrambled Rubik's Cube.",
     why: "A policy that already works across thousands of hands turns the hand design into something you can search over, instead of a constraint you train around.",
-    stats: [{ value: "2,048", label: "hand designs under one policy" }],
     figure: "hands",
     caption:
       "Each dot is one generated hand design, and a single policy covers all 2,048. The sim-to-real stack deploys to a physical hand, which solved a scrambled cube.",
   },
   {
     id: "pallet-mapping",
-    kind: "Shipped",
     org: "Brain Corp",
     period: "Summer 2026",
     title: "Pixels to meters: pallet mapping for a warehouse robot",
@@ -139,18 +125,12 @@ export const cases: CaseStudy[] = [
     result:
       "Precision rose from 0.33 to 0.93 at 100% recall, and the association is live at 10+ customer sites. The stitcher reaches about 1 mm accuracy on the rack and runs 48× faster than the existing SIFT-based one.",
     why: "An inventory scan is only useful if each pallet lands in the right slot. Doing the association in meters is what made that reliable.",
-    stats: [
-      { value: "0.33 → 0.93", label: "precision at 100% recall" },
-      { value: "10+", label: "customer sites live" },
-      { value: "48×", label: "faster stitching, about 1 mm accuracy" },
-    ],
     figure: "rays",
     caption:
       "Each barcode read becomes a ray from its camera to the rack face, so a read is assigned to a slot in meters, not pixels.",
   },
   {
     id: "eval-harness",
-    kind: "Shipped",
     org: "Brain Corp",
     period: "Summer 2026",
     note: "sole author",
@@ -161,14 +141,12 @@ export const cases: CaseStudy[] = [
       "I built the evaluation platform as sole author (FastAPI, BigQuery, React): a 25k-label golden set, pipeline runs pinned to a commit, per-key regression diffs, and a held-out split. I then extended it into a harness for AI coding agents. An agent proposes a change, the real pipeline runs at that commit, and the output is scored against the golden set.",
     result: "The loop found the association change that shipped to production.",
     why: "Agents optimize whatever number you hand them. The held-out split and the regression diffs are what keep that number honest.",
-    stats: [{ value: "25k", label: "labels in the golden set" }],
     figure: "loop",
     caption:
       "One iteration: the agent proposes a change, the pipeline runs at that commit, and the score decides whether the change is kept.",
   },
   {
     id: "imitation-transfer",
-    kind: "Thesis",
     org: "Coordinated Systems Lab, Iowa State",
     period: "2023 to 2025",
     note: "Honors thesis with Dr. Cody Fleming",
@@ -180,13 +158,6 @@ export const cases: CaseStudy[] = [
     result:
       "On Hopper with a 50% heavier torso, AIRL's policy returned more than twice what behavioral cloning or GAIL did, and the agent trained on AIRL's reward matched an oracle trained on the true reward.",
     why: "A learned reward can outlast the policy it came from, but only inside what the demonstrations covered. With one leg disabled on Ant, a reward learned the same way trained an agent that did worse than every zero-shot policy.",
-    stats: [
-      {
-        value: "2×+",
-        label: "AIRL's return over direct imitation, Hopper torso +50%",
-      },
-      { value: "14", label: "perturbed environments across 4 MuJoCo tasks" },
-    ],
     links: [
       {
         label: "Thesis (PDF)",
@@ -370,7 +341,6 @@ export interface Role {
   org: string;
   place: string;
   role: string;
-  /** Plain text; wrap numbers in <b> to highlight them. */
   notes: string;
   links?: { label: string; href: string }[];
   /** Id of the case study that covers this role. */
@@ -378,7 +348,7 @@ export interface Role {
   current?: boolean;
 }
 
-export const caseLinkLabel = "case study";
+export const caseLinkLabel = "Case study";
 
 // Newest first.
 export const experience: Role[] = [
@@ -389,7 +359,7 @@ export const experience: Role[] = [
     place: "UC San Diego",
     role: "Graduate student researcher",
     notes:
-      "Co-designing dexterous hands and policies for Rubik's Cube solving on an Amazon-sponsored project. One JAX PPO policy covers <b>2,048</b> generated hand designs, and on hardware the physical hand solved a scrambled cube.",
+      "Designing dexterous hands and the policy that controls them together, on an Amazon-sponsored project. I built the simulation environments, the multi-GPU training setup, and the sim-to-real stack that runs the physical hand.",
     caseId: "hand-codesign",
     current: true,
   },
@@ -400,7 +370,7 @@ export const experience: Role[] = [
     place: "San Diego",
     role: "Software engineering intern",
     notes:
-      "Shipped metric world-coordinate association for a warehouse robot's 4-camera perception pipeline: precision rose <b>0.33 → 0.93</b> at full recall, live at <b>10+</b> customer sites. Built the <b>25k</b>-label eval platform and the harness that let AI coding agents hill-climb it, plus a bundle-adjustment stitcher <b>48×</b> faster than the existing one.",
+      "Rebuilt how a warehouse robot matches barcode reads to rack slots, now live at more than ten customer sites. Built the evaluation platform and the coding-agent harness that found that fix, plus a much faster rack-stitching pipeline.",
     caseId: "pallet-mapping",
   },
   {
@@ -410,7 +380,7 @@ export const experience: Role[] = [
     place: "Iowa State",
     role: "Undergraduate researcher",
     notes:
-      "Stress-tested BC, GAIL, and AIRL under shifted physics and goals. On Hopper with a heavier torso, AIRL's policy returned more than <b>2×</b> what direct imitation did. Wrote it up as my honors thesis.",
+      "Tested how imitation-learned policies hold up when physics and goals change. It became my honors thesis.",
     caseId: "imitation-transfer",
     links: [
       {
@@ -430,7 +400,7 @@ export const experience: Role[] = [
     place: "Iowa State",
     role: "REU researcher",
     notes:
-      "Benchmarked model-based and model-free RL for sim-to-real. SAC converged <b>5×</b> faster than SHAC and was more robust to noise.",
+      "Compared model-based and model-free reinforcement learning for sim-to-real. SAC learned about five times faster than SHAC and handled noise better.",
     links: [
       {
         label: "slides",
@@ -446,7 +416,7 @@ export const experience: Role[] = [
     place: "Augusta, GA",
     role: "Product engineering intern",
     notes:
-      "Took a tool-storage bracket from Creo concept to physical test; FEA and topology optimization cut its weight <b>25%</b>. Four CAD concepts for new tractor cab features.",
+      "Took a tool-storage bracket from CAD concept to physical test, and used FEA and topology optimization to cut its weight by a quarter.",
   },
   {
     date: "2022 – 23",
@@ -455,7 +425,7 @@ export const experience: Role[] = [
     place: "Davenport, IA",
     role: "Software engineering intern",
     notes:
-      "Six Python validation suites (<b>&gt;80%</b> less manual testing, coverage <b>60% → 95%</b>) and a field debugger that cut troubleshooting from 45 to under 10 minutes and callbacks <b>40%</b>.",
+      "Wrote the Python validation suites and a field debugger that took troubleshooting from 45 minutes to under 10.",
   },
 ];
 

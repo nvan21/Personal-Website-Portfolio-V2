@@ -1,5 +1,5 @@
 ---
-import Navbar from "../components/Navbar.astro";
+import { Icon } from "astro-icon/components";
 import { links, site } from "../data/portfolio";
 import "../styles/global.css";
 
@@ -14,6 +14,11 @@ const person = {
   affiliation: { "@type": "CollegeOrUniversity", name: site.affiliation },
   sameAs: [links.github, links.linkedin],
 };
+const year = new Date().getFullYear();
+const external = [
+  { label: "GitHub", href: links.github },
+  { label: "LinkedIn", href: links.linkedin },
+];
 ---
 
 <!doctype html>
@@ -23,16 +28,7 @@ const person = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
-    <meta
-      name="theme-color"
-      media="(prefers-color-scheme: light)"
-      content="#fafaf8"
-    />
-    <meta
-      name="theme-color"
-      media="(prefers-color-scheme: dark)"
-      content="#0e0f11"
-    />
+    <meta name="theme-color" content="#111011" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -46,50 +42,100 @@ const person = {
       type="application/ld+json"
       set:html={JSON.stringify(person)}
     />
-    <script is:inline>
-      try {
-        const theme = localStorage.getItem("portfolio-theme");
-        if (theme === "light" || theme === "dark")
-          document.documentElement.dataset.theme = theme;
-      } catch {
-        /* Fall back to the system preference. */
-      }
-    </script>
     <title>{title}</title>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <Navbar />
-    <main id="main-content">
+    <slot name="header" />
+    <main id="main-content" class="main-block">
       <slot />
     </main>
     <footer class="site-footer" id="contact">
-      <div class="site-shell">
-        <p class="footer-note">
-          Open to perception, robot learning, and robotics roles. Email is the
-          fastest way to reach me.
-        </p>
-        <dl class="contact-block">
-          <div>
-            <dt>Email</dt>
-            <dd>
-              <a class="contact-email" href={`mailto:${links.email}`}
-                >{links.email}</a
-              >
-            </dd>
-          </div>
-          <div>
-            <dt>Elsewhere</dt>
-            <dd class="contact-links">
-              <a href={links.github} target="_blank" rel="noreferrer">GitHub</a>
-              <a href={links.linkedin} target="_blank" rel="noreferrer"
-                >LinkedIn</a
-              >
-              <a href={links.cv} target="_blank" rel="noreferrer">CV</a>
-            </dd>
-          </div>
-        </dl>
-      </div>
+      <p class="footer-copy">&copy; {year} {site.name}</p>
+      <nav class="footer-links" aria-label="External links and contact">
+        <a href={links.cv} class="text-link"><span class="text-link-label">CV</span></a>
+        {
+          external.map((l) => (
+            <a href={l.href} class="text-link" target="_blank" rel="noreferrer">
+              <span class="text-link-label">{l.label}</span>
+              <Icon class="arrow-icon" name="tabler:arrow-up-right" aria-hidden="true" />
+            </a>
+          ))
+        }
+        <a href={`mailto:${links.email}`} class="text-link">
+          <span class="text-link-label">{links.email}</span>
+        </a>
+      </nav>
     </footer>
+
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+
+        // Figure animations run only while their figure is on screen.
+        var figWatcher = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            e.target.toggleAttribute("data-paused", !e.isIntersecting);
+          });
+        });
+        document.querySelectorAll(".case-fig").forEach(function (f) {
+          figWatcher.observe(f);
+        });
+
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        try {
+          root.classList.add("js-anim");
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+              root.classList.add("is-loaded");
+            });
+          });
+          setTimeout(function () {
+            root.classList.add("cube-settled");
+          }, 1450);
+
+          // The cube drifts up and turns a little as the page scrolls.
+          var cube = document.querySelector(".hero-cube");
+          var ticking = false;
+          if (cube)
+            window.addEventListener(
+              "scroll",
+              function () {
+                if (ticking) return;
+                ticking = true;
+                requestAnimationFrame(function () {
+                  var y = window.scrollY;
+                  cube.style.setProperty("--cube-y", (-Math.min(y * 0.2, 40)).toFixed(1) + "px");
+                  cube.style.setProperty("--cube-turn", (Math.min(y, 600) * 0.15).toFixed(1) + "deg");
+                  ticking = false;
+                });
+              },
+              { passive: true },
+            );
+
+          // Stagger only within one batch of items entering together.
+          var observer = new IntersectionObserver(
+            function (entries) {
+              var batch = {};
+              entries.forEach(function (entry) {
+                if (!entry.isIntersecting) return;
+                var el = entry.target;
+                var kind = el.dataset.reveal;
+                var n = (batch[kind] = (batch[kind] || 0) + 1) - 1;
+                if (n) el.style.transitionDelay = n * 90 + "ms";
+                el.classList.add("is-visible");
+                observer.unobserve(el);
+              });
+            },
+            { threshold: 0.12, rootMargin: "0px 0px -30px 0px" },
+          );
+          document.querySelectorAll("[data-reveal]").forEach(function (el) {
+            observer.observe(el);
+          });
+        } catch (e) {
+          root.classList.remove("js-anim");
+        }
+      })();
+    </script>
   </body>
 </html>

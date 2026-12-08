@@ -1,0 +1,53 @@
+---
+import { hero, site } from "../data/portfolio";
+---
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-left hero-fade">
+      <a href="#work" class="monogram" aria-label="Jump to selected work">NV</a>
+      <div class="header-left-text">
+        <div class="role-stack">
+          {hero.roles.map((r) => <span>{r}</span>)}
+        </div>
+        <p class="bio">{hero.bio}</p>
+      </div>
+    </div>
+
+    <div class="name-wrap">
+      <h1 class="site-name">{site.name}</h1>
+    </div>
+
+    <div class="header-now hero-fade">
+      <p class="now-line">
+        <span class="now-dot" aria-hidden="true"></span>
+        <span class="mono-label">Now</span>
+      </p>
+      <p class="now-text">{hero.now}</p>
+      <p class="mono-label now-before">Before</p>
+      <p class="now-text">{hero.before}</p>
+    </div>
+
+    <div class="hero-portrait-frame">
+      <svg class="hero-cube" viewBox="0 0 60 60" aria-hidden="true">
+        <rect class="cube-hit" x="21" y="21" width="18" height="18"></rect>
+        <path
+          d="M3 3h54v54H3zM21 3v54M39 3v54M3 21h54M3 39h54"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linejoin="round"></path>
+      </svg>
+      <div class="hero-portrait-clip">
+        <img
+          class="hero-portrait-img"
+          src="/images/headshot-1600.webp"
+          alt={hero.portraitAlt}
+          width="1600"
+          height="1600"
+          fetchpriority="high"
+        />
+      </div>
+    </div>
+  </div>
+</header>
