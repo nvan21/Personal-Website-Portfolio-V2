@@ -195,7 +195,7 @@ b {
   position: absolute;
   top: 70px;
   left: 314px;
-  width: max(716px, calc(50vw + 515px - 314px));
+  width: clamp(716px, calc(50vw + 515px - 314px), 921px);
   height: 514px;
   background-color: var(--hero-well);
   overflow: hidden;
