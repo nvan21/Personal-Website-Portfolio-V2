@@ -406,17 +406,11 @@ b {
   line-height: 18px;
   color: var(--muted);
 }
-.case-why {
+.case-result {
   margin-top: 20px;
   font-size: 16px;
   line-height: 24px;
   color: var(--ink);
-}
-.case-result {
-  margin-top: 14px;
-  font-size: 14px;
-  line-height: 21px;
-  color: var(--desc);
 }
 
 .case-fig {
@@ -1141,26 +1135,6 @@ b {
   fill: var(--surface);
   stroke: var(--text);
   stroke-width: 1.25;
-}
-
-/* Fig. hands: 2,048 dots with a slow highlight sweep */
-.hands-dots path {
-  fill: none;
-  stroke: var(--text-soft);
-  stroke-width: 3.6;
-  stroke-linecap: round;
-  animation: hands-sweep 9s linear infinite;
-  animation-delay: calc(var(--i) * 70ms);
-}
-@keyframes hands-sweep {
-  0%,
-  14%,
-  100% {
-    stroke: var(--text-soft);
-  }
-  5% {
-    stroke: var(--accent);
-  }
 }
 
 /* Fig. rays */

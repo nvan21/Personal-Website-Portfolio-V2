@@ -11,7 +11,7 @@ export const site = {
   name: "Nathan Van Utrecht",
   title: "Nathan Van Utrecht | Robot learning and perception",
   description:
-    "Nathan Van Utrecht is a robotics M.S. student at UC San Diego. He works on the gap between where robots are built and where they have to work. He measured it in his honors thesis, shipped across it at Brain Corp, and now designs for it in Xiaolong Wang's lab.",
+    "Nathan Van Utrecht is a robotics M.S. student at UC San Diego. He works on robot learning, simulation, and getting robots that work in the lab to work in the real world.",
   alumniOf: "Iowa State University",
   affiliation: "UC San Diego",
 };
@@ -19,15 +19,15 @@ export const site = {
 export const hero = {
   // Stacked lines beside the monogram.
   roles: ["M.S. ’27", "Robotics", "UC San Diego"],
-  bio: "Mechanical engineer turned robotics researcher. I work where robot learning meets real hardware.",
+  bio: "Mechanical engineer who moved to robotics to work on both the hardware and the software.",
   now: "Graduate researcher, Xiaolong Wang's Lab",
   before: "Brain Corp, John Deere, Grace Technologies",
   portraitAlt:
     "Nathan Van Utrecht, smiling, in a brown suede jacket against a city skyline at dusk",
-  thesis: "Robots are built in one place and have to work in another.",
-  sub: "A simulator becomes a lab bench, the lab bench becomes a customer's warehouse, and something breaks at every step. Since 2023, that gap has been my work.",
+  thesis: "Robots that work in simulation often fail in the real world. That's the problem I keep working on.",
+  sub: "I started on it in simulation, spent a summer on it in customer warehouses, and now work on it with robot hands we print and test.",
   offer:
-    "I finish my M.S. in March 2027 and I'm open to robotics, perception, and robot learning roles. I trained as a mechanical engineer first, and I do my best work owning a problem from the simulator to the robot to the test that proves it works.",
+    "I finish my M.S. in March 2027 and I'm looking for autonomy and simulation roles, especially ones that run at large scale. Most of what I've built is the system around the robot: simulation environments, training across many GPUs, and the evaluation that says whether a change helped.",
 };
 
 export interface Chapter {
@@ -42,21 +42,21 @@ export interface Chapter {
 // follow the same order.
 export const chapters: Chapter[] = [
   {
-    title: "Measuring the gap",
+    title: "Does imitation learning generalize?",
     where: "Iowa State · 2023–25",
-    body: "My honors thesis changed the world under imitation-learned robots (heavier bodies, different friction, a disabled leg) to see what survives. A learned reward can outlast the policy it came from, but only inside what the demonstrations covered.",
+    body: "I started my honors thesis thinking, a bit naively, that imitation learning was how we'd get really good robot policies. So I tested how well those policies hold up when the robot's body or goal changes. Mostly they didn't. The reward AIRL learns held up better than its policy, but only for changes close to the demonstrations.",
     cases: ["imitation-transfer"],
   },
   {
-    title: "Shipping across it",
+    title: "Rebuilding pallet mapping",
     where: "Brain Corp · 2026",
-    body: "A warehouse robot had to say which rack slot each scanned pallet sat in, and matching in pixels got most of them wrong. I rebuilt it in real-world coordinates. It now gets 93% right and runs at more than ten customer sites. I also built the evaluation harness that found the fix.",
+    body: "A warehouse robot matched each barcode read to a rack slot in pixels. That took a pile of logic checks, and it only worked if every code got scanned and every warehouse was set up right. More checks weren't going to fix that, so I rebuilt the matching in world coordinates. It's more accurate, and it's easier to build new features on.",
     cases: ["pallet-mapping", "eval-harness"],
   },
   {
-    title: "Designing for it",
+    title: "An LLM designs the hand",
     where: "UC San Diego · now",
-    body: "In Xiaolong Wang's lab I design robot hands and their control policy together, so the shape of the hand becomes something we can search over. One policy covers 2,048 simulated hands, and the real hand it drives has solved a scrambled Rubik's Cube.",
+    body: "In Xiaolong Wang's lab, an LLM designs each robot hand as code. We train a policy for each one in simulation, print the best, and run it on a real Rubik's Cube. What goes wrong on the real hand feeds into the next design.",
     cases: ["hand-codesign"],
   },
 ];
@@ -78,7 +78,6 @@ export interface CaseStudy {
   problem: string;
   built: string;
   result: string;
-  why: string;
   links?: { label: string; href: string }[];
   figure: FigureId;
   caption: string;
@@ -86,13 +85,12 @@ export interface CaseStudy {
 
 // Display order of the labelled paragraphs in a case study.
 export const caseParts: {
-  key: "problem" | "built" | "result" | "why";
+  key: "problem" | "built" | "result";
   label: string;
 }[] = [
   { key: "problem", label: "Problem" },
   { key: "built", label: "What I built" },
   { key: "result", label: "Result" },
-  { key: "why", label: "Why it matters" },
 ];
 
 export const cases: CaseStudy[] = [
@@ -100,18 +98,17 @@ export const cases: CaseStudy[] = [
     id: "hand-codesign",
     org: "Xiaolong Wang's Lab, UC San Diego",
     period: "2026 to now",
-    note: "Amazon-sponsored · in progress",
-    title: "A dexterous hand and its policy, designed together",
+    note: "Amazon-sponsored · submitted to RSS 2027",
+    title: "LLM-designed robot hands, tested on a real cube",
     problem:
-      "Robot hands and the policies that control them are usually designed separately. This project designs them together, with Rubik's Cube solving as the task.",
+      "LLMs can now write robot designs, but they learn almost entirely in simulation, and a design that scores well there often fails once it's built. This project puts the real hand back in the design loop, with Rubik's Cube manipulation as the task.",
     built:
-      "I built the MuJoCo/MJX environments and rewards for cube reorientation, flipping, and layer rotation, and I train with JAX PPO across parallel environments on multiple GPUs. For the real robot I built the sim-to-real stack: AprilTag cube pose tracking from calibrated cameras, domain randomization, and an asynchronous policy server.",
+      "An LLM writes each hand as a short Python program that places servos and shapes printed links. A checker drops hands that can't be printed or can't hold the cube. I built the MuJoCo environments and rewards for cube flips and layer turns, the multi-GPU JAX PPO training, and the sim-to-real stack: AprilTag cube tracking, domain randomization, and an async policy server. Real runs are replayed in simulation, and what the sim can't explain goes back to the LLM. Earlier, I trained one policy across 2,048 generated hands.",
     result:
-      "A single cross-embodiment policy covers 2,048 generated hand designs. On hardware, a physical Dynamixel hand solved a scrambled Rubik's Cube.",
-    why: "A policy that already works across thousands of hands turns the hand design into something you can search over, instead of a constraint you train around.",
+      "D2-H2, a four-finger, 12-servo hand the LLM designed, is printed and running on the real rig. A physical hand running our policy has also solved a scrambled Rubik's Cube.",
     figure: "hands",
     caption:
-      "Each dot is one generated hand design, and a single policy covers all 2,048. The sim-to-real stack deploys to a physical hand, which solved a scrambled cube.",
+      "One round. Real runs of the printed hand either fix the simulator or go back to the LLM.",
   },
   {
     id: "pallet-mapping",
@@ -124,7 +121,6 @@ export const cases: CaseStudy[] = [
       "I cast each barcode read as a camera ray onto the rack face in world coordinates, then resolve conflicts with WMS-aware arbitration. I also built a barcode-constrained visual SLAM stitcher that uses sparse bundle adjustment to solve the robot trajectory and camera extrinsics jointly.",
     result:
       "Precision rose from 0.33 to 0.93 at 100% recall, and the association is live at 10+ customer sites. The stitcher reaches about 1 mm accuracy on the rack and runs 48× faster than the existing SIFT-based one.",
-    why: "An inventory scan is only useful if each pallet lands in the right slot. Doing the association in meters is what made that reliable.",
     figure: "rays",
     caption:
       "Each barcode read becomes a ray from its camera to the rack face, so a read is assigned to a slot in meters, not pixels.",
@@ -139,8 +135,8 @@ export const cases: CaseStudy[] = [
       "Improving a perception pipeline takes a score you can trust for every change, tied to the exact code that produced it.",
     built:
       "I built the evaluation platform as sole author (FastAPI, BigQuery, React): a 25k-label golden set, pipeline runs pinned to a commit, per-key regression diffs, and a held-out split. I then extended it into a harness for AI coding agents. An agent proposes a change, the real pipeline runs at that commit, and the output is scored against the golden set.",
-    result: "The loop found the association change that shipped to production.",
-    why: "Agents optimize whatever number you hand them. The held-out split and the regression diffs are what keep that number honest.",
+    result:
+      "Coding agents used it to build and harden features like inferring missing location tags. It also ran automated QA.",
     figure: "loop",
     caption:
       "One iteration: the agent proposes a change, the pipeline runs at that commit, and the score decides whether the change is kept.",
@@ -156,8 +152,7 @@ export const cases: CaseStudy[] = [
     built:
       "I benchmarked behavioral cloning, GAIL, and AIRL on four MuJoCo tasks, then shifted mass, friction, actuation, morphology, and goals. I tested each policy zero-shot, and I also trained a new SAC agent from scratch on the reward AIRL had learned.",
     result:
-      "On Hopper with a 50% heavier torso, AIRL's policy returned more than twice what behavioral cloning or GAIL did, and the agent trained on AIRL's reward matched an oracle trained on the true reward.",
-    why: "A learned reward can outlast the policy it came from, but only inside what the demonstrations covered. With one leg disabled on Ant, a reward learned the same way trained an agent that did worse than every zero-shot policy.",
+      "On Hopper with a 50% heavier torso, AIRL's policy returned more than twice what behavioral cloning or GAIL did, and the agent trained on AIRL's reward matched an oracle trained on the true reward. With one leg disabled on Ant, the same approach trained an agent that did worse than every zero-shot policy.",
     links: [
       {
         label: "Thesis (PDF)",
@@ -177,15 +172,16 @@ export const cases: CaseStudy[] = [
 // Labels and data drawn inside the figures.
 export const figureCopy = {
   hands: {
-    alt: "Diagram: a 64 by 32 grid of 2,048 dots, one per generated hand design, all covered by one policy trained with JAX PPO. A sim-to-real stack of domain randomization, AprilTag cube pose, and an async policy server deploys to a physical hand.",
-    count: "2,048 hand designs · one policy",
-    policy: "policy training · JAX PPO",
-    hand: "physical hand",
-    simToReal: [
-      "domain randomization",
-      "AprilTag cube pose",
-      "async policy server",
+    alt: "Diagram of the design loop: an LLM writes a hand program, a checker screens it, PPO trains a policy for it in simulation, and the best hand is printed. Replays of its real runs either correct the simulator or are passed to the LLM as evidence for the next hand.",
+    steps: [
+      "LLM writes a hand",
+      "checker",
+      "PPO in simulation",
+      "printed hand",
+      "replay real runs",
     ],
+    back: "evidence for the next hand",
+    branch: "simulator corrections",
   },
   rays: {
     alt: "Schematic: a 4-camera tower casts a ray from each camera to a barcode on the rack face. One read is highlighted landing in its slot, located in meters. Bars compare precision at 100% recall: 0.33 with pixel heuristics, 0.93 with world coordinates.",
@@ -359,7 +355,7 @@ export const experience: Role[] = [
     place: "UC San Diego",
     role: "Graduate student researcher",
     notes:
-      "Designing dexterous hands and the policy that controls them together, on an Amazon-sponsored project. I built the simulation environments, the multi-GPU training setup, and the sim-to-real stack that runs the physical hand.",
+      "An LLM designs robot hands, and we print and test them. Amazon-sponsored.",
     caseId: "hand-codesign",
     current: true,
   },
@@ -370,7 +366,7 @@ export const experience: Role[] = [
     place: "San Diego",
     role: "Software engineering intern",
     notes:
-      "Rebuilt how a warehouse robot matches barcode reads to rack slots, now live at more than ten customer sites. Built the evaluation platform and the coding-agent harness that found that fix, plus a much faster rack-stitching pipeline.",
+      "Perception for a warehouse inventory robot, and the evaluation platform behind it.",
     caseId: "pallet-mapping",
   },
   {
@@ -380,7 +376,7 @@ export const experience: Role[] = [
     place: "Iowa State",
     role: "Undergraduate researcher",
     notes:
-      "Tested how imitation-learned policies hold up when physics and goals change. It became my honors thesis.",
+      "Imitation learning under changed physics and goals. My honors thesis.",
     caseId: "imitation-transfer",
     links: [
       {

@@ -29,7 +29,7 @@ const story = chapters.flatMap((chapter) =>
   }),
 );
 
-// The card shows the result and why it matters; the rest folds away.
+// The card shows the result; the rest folds away.
 const foldedParts = caseParts.filter((p) => p.key === "problem" || p.key === "built");
 ---
 
@@ -60,7 +60,6 @@ const foldedParts = caseParts.filter((p) => p.key === "problem" || p.key === "bu
                   {c.note && <> · {c.note}</>}
                 </span>
               </div>
-              <p class="case-why">{c.why}</p>
               <p class="case-result">{c.result}</p>
             </div>
 

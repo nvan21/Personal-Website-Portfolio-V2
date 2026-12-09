@@ -1,88 +1,134 @@
 ---
 import { figureCopy } from "../../data/portfolio";
-import { cubeFace, head } from "./draw";
+import { cubeFace, head, twoLines } from "./draw";
 
 const f = figureCopy.hands;
+const no = (i: number) => String(i + 1).padStart(2, "0");
+const [writeHand, checker, train, printed, replay] = f.steps;
 
-// 64 x 32 = 2,048 dots. Each column is one path of zero-length round-capped
-// strokes, so the sweep animates 64 elements instead of 2,048.
-const COLS = 64;
-const ROWS = 32;
-const PITCH = 8.5;
-const LEFT = 12.25;
-const TOP = 8;
-const RIGHT = LEFT + (COLS - 1) * PITCH;
-const columns = Array.from({ length: COLS }, (_, c) =>
-  Array.from(
-    { length: ROWS },
-    (_, r) => `M${LEFT + c * PITCH} ${TOP + r * PITCH}h0`,
-  ).join(""),
-);
+// Wide: the top row runs left to right, the bottom row returns right to
+// left, and the left rail closes the loop back to the LLM.
+const H = 40;
+const wide = [
+  { x: 12, y: 24, w: 172, label: writeHand, accent: true },
+  { x: 212, y: 24, w: 136, label: checker },
+  { x: 376, y: 24, w: 172, label: train },
+  { x: 376, y: 124, w: 172, label: printed, cube: true },
+  { x: 212, y: 124, w: 136, label: replay },
+];
+const wideTrack = "M98 44H462V144H98Z";
 
-// The narrow layout is drawn 320 units wide under the same dot matrix.
-const narrow = (x: number) => (x / 560) * 320;
+// Narrow: the same steps in a column, with the return on a left rail.
+const N = { x: 48, w: 170, h: 40, cx: 133, rail: 20, pitch: 64 };
+const tall = f.steps.map((label, i) => ({ label, y: 18 + i * N.pitch }));
+const last = tall[tall.length - 1];
+const tallTrack = `M${N.cx} ${tall[0].y + N.h / 2}V${last.y + N.h / 2}H${N.rail}V${tall[0].y + N.h / 2}Z`;
 ---
 
 <div class="fig-art hands" role="img" aria-label={f.alt}>
-  <svg class="hands-dots" viewBox="0 0 560 280">
-    {columns.map((d, i) => <path d={d} style={`--i:${i}`} />)}
+  <svg class="fig-wide" viewBox="0 0 560 230">
+    <path class="ln-ink" d={wideTrack}></path>
+    <circle
+      class="loop-token"
+      r="4.5"
+      style={`offset-path: path("${wideTrack}")`}></circle>
+    <polygon class="fill-ink" points={head(211, 44, "r")}></polygon>
+    <polygon class="fill-ink" points={head(375, 44, "r")}></polygon>
+    <polygon class="fill-ink" points={head(462, 123, "d")}></polygon>
+    <polygon class="fill-ink" points={head(349, 144, "l")}></polygon>
+    <polygon class="fill-ink" points={head(98, 65, "u")}></polygon>
+    <text x="12" y="166">{f.back}</text>
+
+    <path class="ln-ink dashed" d="M280 164V190"></path>
+    <rect class="box dashed" x="196" y="190" width="168" height="32"></rect>
+    <text x="280" y="210" text-anchor="middle">{f.branch}</text>
+
+    {
+      wide.map((n, i) => (
+        <>
+          <rect
+            class:list={["box", { "box-accent": n.accent }]}
+            x={n.x}
+            y={n.y}
+            width={n.w}
+            height={H}
+          />
+          <text class="t-no" x={n.x} y={n.y - 6}>
+            {no(i)}
+          </text>
+          {n.cube ? (
+            <>
+              <text class="t-ink" x={n.x + 13} y={n.y + 24}>
+                {n.label}
+              </text>
+              <path class="ln-ink" d={cubeFace(n.x + n.w - 30, n.y + 11)} />
+            </>
+          ) : (
+            <text
+              class="t-ink"
+              x={n.x + n.w / 2}
+              y={n.y + 24}
+              text-anchor="middle"
+            >
+              {n.label}
+            </text>
+          )}
+        </>
+      ))
+    }
   </svg>
 
-  <svg class="fig-wide" viewBox="0 0 560 140">
-    <path class="ln-ink" d={`M${LEFT} 4v8H${RIGHT}v-8`}></path>
-    <text x={RIGHT} y="29" text-anchor="end">{f.count}</text>
-    <path class="ln-ink" d="M110 12v27"></path>
-    <polygon class="fill-ink" points={head(110, 45, "d")}></polygon>
-
-    <rect class="box box-accent" x={LEFT} y="46" width="196" height="40"></rect>
-    <text class="t-ink" x="110" y="70" text-anchor="middle">{f.policy}</text>
-
-    <path class="ln-ink" d="M209 66H399"></path>
-    <polygon class="fill-ink" points={head(405, 66, "r")}></polygon>
-    <path class="ln" d="M236 66V126"></path>
+  <svg class="fig-narrow" viewBox="0 0 320 350">
+    <path class="ln-ink" d={tallTrack}></path>
+    <circle
+      class="loop-token"
+      r="4.5"
+      style={`offset-path: path("${tallTrack}")`}></circle>
     {
-      f.simToReal.map((label, i) => (
+      tall
+        .slice(1)
+        .map((n) => (
+          <polygon class="fill-ink" points={head(N.cx, n.y - 1, "d")} />
+        ))
+    }
+    <polygon class="fill-ink" points={head(N.x - 1, tall[0].y + N.h / 2, "r")}
+    ></polygon>
+    <text x={N.rail} y={last.y + N.h + 24}>{f.back}</text>
+
+    <path class="ln-ink dashed" d={`M${N.x + N.w} ${last.y + N.h / 2}h18`}
+    ></path>
+    <rect
+      class="box dashed"
+      x={N.x + N.w + 18}
+      y={last.y}
+      width="84"
+      height={N.h}></rect>
+    {
+      twoLines(f.branch).map((line, i) => (
+        <text x={N.x + N.w + 60} y={last.y + 17 + i * 13} text-anchor="middle">
+          {line}
+        </text>
+      ))
+    }
+
+    {
+      tall.map((n, i) => (
         <>
-          <path class="ln" d={`M236 ${94 + i * 16}h9`} />
-          <text x="251" y={98 + i * 16}>
-            {label}
+          <rect
+            class:list={["box", { "box-accent": i === 0 }]}
+            x={N.x}
+            y={n.y}
+            width={N.w}
+            height={N.h}
+          />
+          <text class="t-no" x={N.x} y={n.y - 6}>
+            {no(i)}
+          </text>
+          <text class="t-ink" x={N.cx} y={n.y + 24} text-anchor="middle">
+            {n.label}
           </text>
         </>
       ))
     }
-
-    <rect class="box" x="406" y="46" width={RIGHT - 406} height="40"></rect>
-    <text class="t-ink" x="419" y="70">{f.hand}</text>
-    <path class="ln-ink" d={cubeFace(518, 57)}></path>
-  </svg>
-
-  <svg class="fig-narrow" viewBox="0 0 320 226">
-    <path class="ln-ink" d={`M${narrow(LEFT)} 4v8H${narrow(RIGHT)}v-8`}></path>
-    <text x={narrow(RIGHT)} y="29" text-anchor="end">{f.count}</text>
-    <path class="ln-ink" d="M80 12v27"></path>
-    <polygon class="fill-ink" points={head(80, 45, "d")}></polygon>
-
-    <rect class="box box-accent" x={narrow(LEFT)} y="46" width="190" height="40"
-    ></rect>
-    <text class="t-ink" x={narrow(LEFT) + 95} y="70" text-anchor="middle"
-      >{f.policy}</text
-    >
-
-    <path class="ln-ink" d="M80 87V169"></path>
-    <polygon class="fill-ink" points={head(80, 175, "d")}></polygon>
-    {
-      f.simToReal.map((label, i) => (
-        <>
-          <path class="ln" d={`M80 ${110 + i * 20}h10`} />
-          <text x="96" y={114 + i * 20}>
-            {label}
-          </text>
-        </>
-      ))
-    }
-
-    <rect class="box" x={narrow(LEFT)} y="176" width="150" height="40"></rect>
-    <text class="t-ink" x={narrow(LEFT) + 13} y="200">{f.hand}</text>
-    <path class="ln-ink" d={cubeFace(narrow(LEFT) + 120, 187)}></path>
   </svg>
 </div>
