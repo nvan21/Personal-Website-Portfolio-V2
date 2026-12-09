@@ -13,7 +13,7 @@ Interview = Nathan's own answers, quoted in interview.md.
 - B.S. Mechanical Engineering, Iowa State, Aug 2021 to May 2025. GPA 3.98/4.00. (CV)
 - M.S. Intelligent Systems, Robotics, and Control, UC San Diego, Sep 2025 to Mar 2027, written ’27. (CV)
 - Xiaolong Wang's Lab, Jan 2026 to present. (CV)
-- Brain Corp, June to Sep 2026. (CV)
+- Brain Corp, June 2026 to present. Still there as of Dec 2026. (Interview; CV says Sep 2026)
 - Coordinated Systems Lab, Nov 2023 to May 2025, written 2023–25. (CV)
 - TrAC REU, May to Aug 2024. (CV)
 - John Deere, 2023. Grace Technologies, 2022–23. (Site)
@@ -34,10 +34,12 @@ Earlier phase:
 
 ## Pallet mapping (Brain Corp)
 
+Do not describe how the product works (camera layout, WMS arbitration, tag inference). Keep it at CV level or above. (Interview)
+
 - 4-camera tower. (CV)
 - Precision 0.33 to 0.93 (93%) at 100% recall. (CV)
 - Live at 10+ customer sites. (CV)
-- Stitcher: about 1 mm on the rack, 48× faster than the SIFT-based stitcher. (CV)
+- Stitcher: solo work. Barcode-constrained visual SLAM, sparse bundle adjustment solving trajectory and camera extrinsics jointly; about 1 mm on the rack, 48× faster than the SIFT-based stitcher. (CV) Do not say "from scratch". (Interview)
 
 ## Eval harness (Brain Corp)
 

@@ -4,30 +4,16 @@ import { Icon } from "astro-icon/components";
 import Section from "./Section.astro";
 import Hands from "./figures/Hands.astro";
 import Loop from "./figures/Loop.astro";
-import Rays from "./figures/Rays.astro";
+import Stitch from "./figures/Stitch.astro";
 import Transfer from "./figures/Transfer.astro";
-import {
-  caseParts,
-  cases,
-  chapters,
-  selectedWork,
-  type FigureId,
-} from "../data/portfolio";
+import { caseParts, cases, selectedWork, type FigureId } from "../data/portfolio";
 
 const figures: Record<FigureId, AstroComponentFactory> = {
   hands: Hands,
-  rays: Rays,
+  stitch: Stitch,
   loop: Loop,
   transfer: Transfer,
 };
-
-const story = chapters.flatMap((chapter) =>
-  chapter.cases.map((id) => {
-    const c = cases.find((c) => c.id === id);
-    if (!c) throw new Error(`Chapter "${chapter.title}" names unknown case "${id}"`);
-    return { chapter, c };
-  }),
-);
 
 // The card shows the result; the rest folds away.
 const foldedParts = caseParts.filter((p) => p.key === "problem" || p.key === "built");
@@ -36,7 +22,7 @@ const foldedParts = caseParts.filter((p) => p.key === "problem" || p.key === "bu
 <Section id="work" label={selectedWork.heading} note={selectedWork.intro}>
   <div class="case-list">
     {
-      story.map(({ chapter, c }, i) => {
+      cases.map((c, i) => {
         const Figure = figures[c.figure];
         return (
           <article
@@ -48,13 +34,12 @@ const foldedParts = caseParts.filter((p) => p.key === "problem" || p.key === "bu
             <div class="case-text">
               <p class="mono-label case-kicker">
                 <span>{String(i + 1).padStart(2, "0")}</span>
-                <span>{chapter.title}</span>
+                <span>{c.org}</span>
               </p>
               <h3 class="card-title" id={`case-${c.id}-title`}>
                 {c.title}
               </h3>
               <div class="case-meta">
-                <span>{c.org}</span>
                 <span>
                   {c.period}
                   {c.note && <> · {c.note}</>}

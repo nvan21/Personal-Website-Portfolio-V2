@@ -20,53 +20,22 @@ export const hero = {
   // Stacked lines beside the monogram.
   roles: ["M.S. ’27", "Robotics", "UC San Diego"],
   bio: "Mechanical engineer who moved to robotics to work on both the hardware and the software.",
-  now: "Graduate researcher, Xiaolong Wang's Lab",
-  before: "Brain Corp, John Deere, Grace Technologies",
+  now: "Graduate researcher, Xiaolong Wang's Lab. Software engineering intern, Brain Corp.",
+  before: "John Deere, Grace Technologies",
   portraitAlt:
     "Nathan Van Utrecht, smiling, in a brown suede jacket against a city skyline at dusk",
-  thesis: "Robots that work in simulation often fail in the real world. That's the problem I keep working on.",
-  sub: "I started on it in simulation, spent a summer on it in customer warehouses, and now work on it with robot hands we print and test.",
   offer:
-    "I finish my M.S. in March 2027 and I'm looking for autonomy and simulation roles, especially ones that run at large scale. Most of what I've built is the system around the robot: simulation environments, training across many GPUs, and the evaluation that says whether a change helped.",
+    "I finish my M.S. in March 2027 and I'm looking for autonomy and simulation roles at large scale.",
+  offerDetail:
+    "Most of what I've built is the system around the robot: simulation environments, training across many GPUs, and the evaluation that says whether a change helped.",
 };
-
-export interface Chapter {
-  title: string;
-  where: string;
-  body: string;
-  /** Ids of the case studies that back this chapter, in display order. */
-  cases: string[];
-}
-
-// The story the page opens with, in the order it happened. The case studies
-// follow the same order.
-export const chapters: Chapter[] = [
-  {
-    title: "Does imitation learning generalize?",
-    where: "Iowa State · 2023–25",
-    body: "I started my honors thesis thinking, a bit naively, that imitation learning was how we'd get really good robot policies. So I tested how well those policies hold up when the robot's body or goal changes. Mostly they didn't. The reward AIRL learns held up better than its policy, but only for changes close to the demonstrations.",
-    cases: ["imitation-transfer"],
-  },
-  {
-    title: "Rebuilding pallet mapping",
-    where: "Brain Corp · 2026",
-    body: "A warehouse robot matched each barcode read to a rack slot in pixels. That took a pile of logic checks, and it only worked if every code got scanned and every warehouse was set up right. More checks weren't going to fix that, so I rebuilt the matching in world coordinates. It's more accurate, and it's easier to build new features on.",
-    cases: ["pallet-mapping", "eval-harness"],
-  },
-  {
-    title: "An LLM designs the hand",
-    where: "UC San Diego · now",
-    body: "In Xiaolong Wang's lab, an LLM designs each robot hand as code. We train a policy for each one in simulation, print the best, and run it on a real Rubik's Cube. What goes wrong on the real hand feeds into the next design.",
-    cases: ["hand-codesign"],
-  },
-];
 
 export const selectedWork = {
   heading: "Selected Work",
-  intro: "Four pieces of work behind the story, in the order it happened.",
+  intro: "Four projects, newest first.",
 };
 
-export type FigureId = "hands" | "rays" | "loop" | "transfer";
+export type FigureId = "hands" | "stitch" | "loop" | "transfer";
 
 export interface CaseStudy {
   /** Anchor: #case-<id> */
@@ -111,35 +80,35 @@ export const cases: CaseStudy[] = [
       "One round. Real runs of the printed hand either fix the simulator or go back to the LLM.",
   },
   {
-    id: "pallet-mapping",
+    id: "rack-stitcher",
     org: "Brain Corp",
-    period: "Summer 2026",
-    title: "Pixels to meters: pallet mapping for a warehouse robot",
+    period: "2026 to now",
+    note: "solo project",
+    title: "Stitching rack images with visual SLAM",
     problem:
-      "A warehouse robot reads pallet barcodes with a 4-camera tower, and every read has to be assigned to the right rack location. The existing association worked on pixel heuristics, at a precision of 0.33.",
+      "A warehouse robot's camera frames have to be stitched into an accurate image of each rack. The existing stitcher matched SIFT features from frame to frame.",
     built:
-      "I cast each barcode read as a camera ray onto the rack face in world coordinates, then resolve conflicts with WMS-aware arbitration. I also built a barcode-constrained visual SLAM stitcher that uses sparse bundle adjustment to solve the robot trajectory and camera extrinsics jointly.",
+      "A barcode-constrained visual SLAM stitcher. Sparse bundle adjustment, a nonlinear least-squares solve, estimates the robot's trajectory and the camera extrinsics together, using barcodes seen from several frames as constraints.",
     result:
-      "Precision rose from 0.33 to 0.93 at 100% recall, and the association is live at 10+ customer sites. The stitcher reaches about 1 mm accuracy on the rack and runs 48× faster than the existing SIFT-based one.",
-    figure: "rays",
+      "About 1 mm accuracy on the rack, and 48× faster than the SIFT-based stitcher.",
+    figure: "stitch",
     caption:
-      "Each barcode read becomes a ray from its camera to the rack face, so a read is assigned to a slot in meters, not pixels.",
+      "Every camera pose sees several barcodes, and the shared ones link poses together. One solve fits the whole trajectory and the camera mounting.",
   },
   {
-    id: "eval-harness",
+    id: "pallet-mapping",
     org: "Brain Corp",
-    period: "Summer 2026",
-    note: "sole author",
-    title: "An evaluation harness that coding agents can hill-climb",
+    period: "2026 to now",
+    title: "Pallet matching and the eval platform behind it",
     problem:
-      "Improving a perception pipeline takes a score you can trust for every change, tied to the exact code that produced it.",
+      "A warehouse robot has to work out where each pallet it scans sits on the rack. The old matching worked in pixels and took a pile of logic checks, and it only worked if every code got scanned and every warehouse was set up right.",
     built:
-      "I built the evaluation platform as sole author (FastAPI, BigQuery, React): a 25k-label golden set, pipeline runs pinned to a commit, per-key regression diffs, and a held-out split. I then extended it into a harness for AI coding agents. An agent proposes a change, the real pipeline runs at that commit, and the output is scored against the golden set.",
+      "More checks weren't going to fix that, so I rebuilt the matching in world coordinates. To measure each change, I built an evaluation platform (FastAPI, BigQuery, React) with a labeled golden set, pipeline runs pinned to a commit, and regression diffs. I then extended it into a harness where coding agents propose changes and the real pipeline scores them.",
     result:
-      "Coding agents used it to build and harden features like inferring missing location tags. It also ran automated QA.",
+      "Precision rose from 0.33 to 0.93 at 100% recall, and the new matching is live at 10+ customer sites. Coding agents now use the harness to build and harden features and to run QA.",
     figure: "loop",
     caption:
-      "One iteration: the agent proposes a change, the pipeline runs at that commit, and the score decides whether the change is kept.",
+      "One iteration of the agent harness: the agent proposes a change, the pipeline runs at that commit, and the score decides whether the change is kept.",
   },
   {
     id: "imitation-transfer",
@@ -148,7 +117,7 @@ export const cases: CaseStudy[] = [
     note: "Honors thesis with Dr. Cody Fleming",
     title: "How far does imitation learning transfer?",
     problem:
-      "A policy learned from demonstrations is trained in one environment and deployed in another. I measured what survives the change.",
+      "I started this thinking, a bit naively, that imitation learning was how we'd get really good robot policies. So I measured how well those policies hold up when the robot's body or goal changes.",
     built:
       "I benchmarked behavioral cloning, GAIL, and AIRL on four MuJoCo tasks, then shifted mass, friction, actuation, morphology, and goals. I tested each policy zero-shot, and I also trained a new SAC agent from scratch on the reward AIRL had learned.",
     result:
@@ -183,24 +152,24 @@ export const figureCopy = {
     back: "evidence for the next hand",
     branch: "simulator corrections",
   },
-  rays: {
-    alt: "Schematic: a 4-camera tower casts a ray from each camera to a barcode on the rack face. One read is highlighted landing in its slot, located in meters. Bars compare precision at 100% recall: 0.33 with pixel heuristics, 0.93 with world coordinates.",
-    tower: "4-camera tower",
-    rack: "rack face",
-    unit: "m",
-    metric: "precision at 100% recall",
+  stitch: {
+    alt: "Schematic: camera poses along a robot trajectory below a rack, each casting rays to the barcodes it sees. One barcode, seen from two poses, ties them together. Bars compare stitching time: the bundle-adjustment stitcher is 48 times faster than the SIFT-based one.",
+    rack: "rack",
+    trajectory: "trajectory and camera extrinsics, solved jointly",
+    metric: "stitching time, relative",
     bars: [
-      { value: 0.33, label: "pixel heuristics" },
-      { value: 0.93, label: "world coordinates" },
+      { share: 1, label: "SIFT-based", value: "1×" },
+      { share: 1 / 48, label: "bundle adjustment", value: "1/48" },
     ],
+    accuracy: "≈1 mm on the rack",
   },
   loop: {
-    alt: "Cycle diagram: agent proposes a change, pipeline runs at that commit, score vs 25k-label golden set, per-key regression diff, then a keep or revert decision back to the agent. A held-out split branches off the score.",
+    alt: "Cycle diagram: agent proposes a change, pipeline runs at that commit, score against the golden set, regression diff, then a keep or revert decision back to the agent. A held-out split branches off the score.",
     steps: [
       "agent proposes a change",
       "pipeline runs at that commit",
-      "score vs 25k-label golden set",
-      "per-key regression diff",
+      "score vs golden set",
+      "regression diff",
     ],
     decision: "keep / revert",
     branch: "held-out split",
@@ -360,14 +329,15 @@ export const experience: Role[] = [
     current: true,
   },
   {
-    date: "2026",
+    date: "2026 – now",
     kind: "Industry",
     org: "Brain Corp",
     place: "San Diego",
     role: "Software engineering intern",
     notes:
-      "Perception for a warehouse inventory robot, and the evaluation platform behind it.",
-    caseId: "pallet-mapping",
+      "Perception and evaluation tooling for a warehouse inventory robot.",
+    caseId: "rack-stitcher",
+    current: true,
   },
   {
     date: "2023 – 25",

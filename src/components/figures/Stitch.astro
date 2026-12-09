@@ -1,0 +1,113 @@
+---
+import { figureCopy } from "../../data/portfolio";
+import { bar } from "./draw";
+
+const f = figureCopy.stitch;
+
+// The rack: bays between uprights, with barcodes sitting on two beams.
+const uprights = [24, 100, 176, 252, 328];
+const beams = [68, 112];
+const codes = [
+  { x: 62, y: beams[0] },
+  { x: 138, y: beams[0] },
+  { x: 214, y: beams[0] },
+  { x: 290, y: beams[0] },
+  { x: 48, y: beams[1] },
+  { x: 126, y: beams[1] },
+  { x: 202, y: beams[1] },
+  { x: 280, y: beams[1] },
+];
+
+// Camera poses along the estimated trajectory, and the codes each one sees.
+const poses = [
+  { x: 40, y: 212, sees: [0, 4, 5] },
+  { x: 110, y: 204, sees: [1, 5] },
+  { x: 180, y: 214, sees: [1, 2, 6] },
+  { x: 250, y: 206, sees: [2, 3, 7] },
+  { x: 316, y: 202, sees: [3, 7] },
+];
+// Code 1 is seen from poses 1 and 2: the constraint the figure points at.
+const shared = 1;
+const lens = (p: { x: number; y: number }) => ({ x: p.x, y: p.y - 7 });
+const code = (i: number) => ({ x: codes[i].x, y: codes[i].y - 4 });
+
+// Stitching time shares one 0 to 1 scale.
+const SCALE = 200;
+const rows = f.bars.map((b, i) => ({ ...b, y: 28 + i * 46 }));
+---
+
+<div class="fig-art stitch" role="img" aria-label={f.alt}>
+  <svg class="stitch-scene" viewBox="0 0 352 256">
+    {
+      poses.flatMap((p) =>
+        p.sees.map((i) => {
+          const a = lens(p);
+          const b = code(i);
+          const hit = i === shared && (p === poses[1] || p === poses[2]);
+          return (
+            <path
+              class={hit ? "ln-accent ray-hit" : "ln"}
+              d={`M${a.x} ${a.y}L${b.x} ${b.y}`}
+            />
+          );
+        }),
+      )
+    }
+
+    <path
+      class="ln-ink rack"
+      d={[
+        ...uprights.map((x) => `M${x} 24V${beams[1]}`),
+        ...beams.map((y) => `M${uprights[0]} ${y}H${uprights[4]}`),
+      ].join("")}></path>
+    <text x={uprights[0]} y="16">{f.rack}</text>
+
+    {
+      codes.map((c, i) => (
+        <rect
+          class={i === shared ? "fill-accent" : "fill-ink"}
+          x={c.x - 5}
+          y={c.y - 7}
+          width="10"
+          height="6"
+        />
+      ))
+    }
+
+    <path
+      class="ln-ink"
+      d={`M16 214${poses.map((p) => `L${p.x} ${p.y}`).join("")}L340 200`}
+    ></path>
+    {
+      poses.map((p) => (
+        <polygon
+          class="fill-ink"
+          points={`${p.x - 6},${p.y + 1} ${p.x + 6},${p.y + 1} ${p.x},${p.y - 8}`}
+        />
+      ))
+    }
+    <text x="16" y="244">{f.trajectory}</text>
+  </svg>
+
+  <svg class="stitch-bars" viewBox="0 0 240 160">
+    <text x="0" y="11">{f.metric}</text>
+    {
+      rows.map((r, i) => (
+        <>
+          <text x="0" y={r.y + 8}>
+            {r.label}
+          </text>
+          <path class="axis" d={`M0.5 ${r.y + 12}v20`} />
+          <path
+            class={i === rows.length - 1 ? "fill-accent" : "fill-soft"}
+            d={bar(0, Math.max(r.share * SCALE, 3), r.y + 15, 14)}
+          />
+          <text class="t-value" x={Math.max(r.share * SCALE, 3) + 8} y={r.y + 27}>
+            {r.value}
+          </text>
+        </>
+      ))
+    }
+    <text class="t-value" x="0" y="150">{f.accuracy}</text>
+  </svg>
+</div>

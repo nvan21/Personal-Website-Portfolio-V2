@@ -1,0 +1,20 @@
+---
+import { Icon } from "astro-icon/components";
+import Section from "./Section.astro";
+import { hero, links } from "../data/portfolio";
+---
+
+<Section id="about" label="About" first>
+  <p class="statement" data-reveal="statement">
+    {hero.offer} <span>{hero.offerDetail}</span>
+  </p>
+  <p class="offer-links" data-reveal="statement">
+    <a href={`mailto:${links.email}`} class="text-link">
+      <span class="text-link-label">Email me</span>
+    </a>
+    <a href={links.cv} class="text-link">
+      <span class="text-link-label">CV (PDF)</span>
+      <Icon class="arrow-icon" name="tabler:arrow-up-right" aria-hidden="true" />
+    </a>
+  </p>
+</Section>
